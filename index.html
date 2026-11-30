@@ -147,11 +147,67 @@ window.__meres=function(nev){try{var g=window.goatcounter;if(g&&g.count)g.count(
 (function(){var T={'prod_3EDMdhRKORLiFJlHYvbtWn':'vasarlas-kaleidoszkop','prod_3RkhZAI41D2Ksh9NNs0cnS':'vasarlas-mandala','prod_4nKjzsQUtJqLSsNyyRpWso':'vasarlas-csomag'};
 document.addEventListener('click',function(e){try{var a=e.target&&e.target.closest&&e.target.closest('a[href*="creem.io/"]');if(!a)return;var m=a.href.match(/prod_[A-Za-z0-9]+/);window.__meres((m&&T[m[0]])||'vasarlas-egyeb');}catch(x){}},true);})();</script>
 <script data-goatcounter="https://brillidea.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script>/* ÖNFRISSÍTÉS: induláskor és visszatéréskor megnézi a version.json-t; ha a GitHubon újabb változat van, egyszer újratölt */(function(){var V='2026-11-29-3';function c(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===V)return;var k='frissit-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}catch(e){}}c();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')c()})})();</script>
+<script>
+/* „TEDD KI A KEZDŐKÉPERNYŐRE” TIPP (2026-11-30) – közös kód a Kaleidoszkópban és a Mandalában.
+   Csak telefonon, csak böngészőből (ikonról nem), a 2. megnyitástól, 30 mp használat után, egyszer; ✕-szel zárható.
+   Teljes változatban: „Kulcs másolása” + figyelmeztetés, hogy az ikonról indított appba egyszer be kell illeszteni a kulcsot.
+   o = { hu: () => bool, kulcs: () => kulcs vagy '', foglalt: () => bool (épp panel/nyitókép látszik), app: 'Kaleidoszkóp' | 'Mandala' } */
+window.brlTipp = function (o) {
+  var UA = navigator.userAgent || '';
+  var IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var AND = /Android/i.test(UA);
+  var IKON = !!(navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches));
+  var api = { lehet: (IOS || AND) && !IKON, mutat: function () {} };
+  if (!api.lehet) return api;
+  var TAR = 'brl-tipp', st = {};
+  try { st = JSON.parse(localStorage.getItem(TAR) || '{}') || {}; } catch (e) {}
+  st.n = (st.n || 0) + 1; try { localStorage.setItem(TAR, JSON.stringify(st)); } catch (e) {}
+  var telepito = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); telepito = e; });
+  var css = document.createElement('style');
+  css.textContent = '.brl-tipp{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:2147483300;max-width:460px;margin:0 auto;'
+    + 'background:#0c0c0c;color:#FBFAF7;border:1px solid rgba(224,194,90,.6);border-radius:14px;padding:14px 44px 14px 16px;'
+    + 'font:400 15px/1.45 system-ui,-apple-system,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none;-webkit-user-select:none;user-select:none}'
+    + '.brl-tipp.on{display:block}.brl-tipp b{display:block;color:#E0C25A;font-size:16px;margin-bottom:4px}'
+    + '.brl-tipp p{margin:6px 0 0}.brl-tipp .bt-x{position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#FBFAF7;font-size:22px;cursor:pointer}'
+    + '.brl-tipp .bt-g{display:inline-block;margin:10px 8px 0 0;padding:0 16px;min-height:40px;line-height:40px;border-radius:20px;border:1px solid rgba(224,194,90,.7);background:none;color:#E0C25A;font:600 15px system-ui,sans-serif;cursor:pointer}'
+    + '.brl-tipp .bt-g.fo{background:#E0C25A;color:#111;border-color:#E0C25A}.brl-tipp .bt-f{color:#F2D27A}';
+  document.head.appendChild(css);
+  var d = document.createElement('div'); d.className = 'brl-tipp'; d.setAttribute('role', 'dialog');
+  ['pointerdown', 'pointerup', 'click', 'touchend'].forEach(function (ev) { d.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+  function szoveg() {
+    var hu = o.hu(), k = o.kulcs(), CRI = /CriOS/.test(UA), h = '';
+    h += '<button class="bt-x" aria-label="' + (hu ? 'Bezár' : 'Close') + '">✕</button>';
+    h += '<b>' + (hu ? 'Tedd ki a kezdőképernyőre' : 'Add it to your Home Screen') + '</b>';
+    h += '<p>' + (hu ? 'Így egy koppintással indul böngészősáv nélkül.' : 'Then it opens with one tap, without the browser bar.') + '</p>';
+    if (IOS && CRI) h += '<p>' + (hu ? 'Koppints a megosztás-ikonra (⬆), majd: <b style="display:inline;font-size:inherit">Hozzáadás a kezdőképernyőhöz</b>.' : 'Tap the share icon (⬆), then: <b style="display:inline;font-size:inherit">Add to Home Screen</b>.') + '</p>';
+    else if (IOS) h += '<p>' + (hu ? 'Koppints a Megosztás gombra (⬆), majd: <b style="display:inline;font-size:inherit">Főképernyőhöz adás</b>.' : 'Tap the Share button (⬆), then: <b style="display:inline;font-size:inherit">Add to Home Screen</b>.') + '</p>';
+    else if (!telepito) h += '<p>' + (hu ? 'Koppints a jobb felső ⋮ menüre, majd: <b style="display:inline;font-size:inherit">Hozzáadás a kezdőképernyőhöz</b>.' : 'Tap the ⋮ menu at the top right, then: <b style="display:inline;font-size:inherit">Add to Home screen</b>.') + '</p>';
+    if (k) h += '<p class="bt-f">' + (hu ? 'Az ikonról első indításkor illeszd be a kulcsodat – előtte másold ki itt.' : 'When you first open it from the icon, paste your key – copy it here first.') + '</p>';
+    if (telepito && !IOS) h += '<button class="bt-g fo bt-t">' + (hu ? 'Telepítés' : 'Install') + '</button>';
+    if (k) h += '<button class="bt-g bt-m">' + (hu ? 'Kulcs másolása' : 'Copy key') + '</button>';
+    return h;
+  }
+  function zar() { d.classList.remove('on'); st.zarva = 1; try { localStorage.setItem(TAR, JSON.stringify(st)); } catch (e) {} }
+  d.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('.bt-x')) zar();
+    else if (t.closest('.bt-t') && telepito) { try { telepito.prompt(); telepito.userChoice.then(function () { telepito = null; zar(); }); } catch (x) {} }
+    else if (t.closest('.bt-m')) { var b = t.closest('.bt-m'), k = o.kulcs(); try { navigator.clipboard.writeText(k).then(function () { b.textContent = o.hu() ? 'Kimásolva ✓' : 'Copied ✓'; }, function () { b.textContent = k; }); } catch (x) { b.textContent = k; } }
+  });
+  api.mutat = function () { d.innerHTML = szoveg(); if (!d.isConnected) document.body.appendChild(d); d.classList.add('on'); };
+  if (st.n >= 2 && !st.zarva) {
+    var probal = function () { if (document.hidden || (o.foglalt && o.foglalt())) { setTimeout(probal, 10000); return; } api.mutat(); };
+    setTimeout(probal, 30000);
+  }
+  return api;
+};
+</script>
+<script>/* ÖNFRISSÍTÉS: induláskor és visszatéréskor megnézi a version.json-t; ha a GitHubon újabb változat van, egyszer újratölt */(function(){var V='2026-11-30-2';function c(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(!j||!j.v||j.v===V)return;var k='frissit-'+j.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}var u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}).catch(function(){})}catch(e){}}c();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')c()})})();</script>
 </head>
 <body>
 <canvas id="cv"></canvas>
-<div id="cim"><div id="ny"><button data-l="hu">HU</button><button data-l="en">EN</button></div><img id="logo" src="logo-mandala.png" alt="BRILLIDEA · MANDALA"><h1>MANDALA</h1><div id="al" data-t="al">Lélegezz együtt velem. Két perc, és lelassulsz.</div><div id="ind" data-t="ind">Koppints az indításhoz</div><div id="fekvo" data-t="fekvo">Fekve is szép – ha nem fordul el, kapcsold ki a képernyő‑elforgatás zárolását.</div><a id="cimAj" class="ajlink" href="#" data-t="cimAj">Teljes változat →</a><div id="nev"><span data-t="nev">© Bánky András</span><div class="jogi"><a href="https://kaleidoszkop.brillidea.hu/arak.html" target="_blank" rel="noopener" data-t="jArak">Árak</a> · <a href="https://kaleidoszkop.brillidea.hu/feltetelek.html" target="_blank" rel="noopener" data-t="jFelt">Feltételek</a> · <a href="https://kaleidoszkop.brillidea.hu/adatvedelem.html" target="_blank" rel="noopener" data-t="jAdat">Adatvédelem</a> · <a href="mailto:info@brillidea.hu">info@brillidea.hu</a></div></div><div id="verzio">v2026-11-29-3</div></div>
+<div id="cim"><div id="ny"><button data-l="hu">HU</button><button data-l="en">EN</button></div><img id="logo" src="logo-mandala.png" alt="BRILLIDEA · MANDALA"><h1>MANDALA</h1><div id="al" data-t="al">Lélegezz együtt velem. Két perc, és lelassulsz.</div><div id="ind" data-t="ind">Koppints az indításhoz</div><div id="fekvo" data-t="fekvo">Fekve is szép – ha nem fordul el, kapcsold ki a képernyő‑elforgatás zárolását.</div><a id="cimAj" class="ajlink" href="#" data-t="cimAj">Teljes változat →</a><div id="nev"><span data-t="nev">© Bánky András</span><div class="jogi"><a href="https://kaleidoszkop.brillidea.hu/arak.html" target="_blank" rel="noopener" data-t="jArak">Árak</a> · <a href="https://kaleidoszkop.brillidea.hu/feltetelek.html" target="_blank" rel="noopener" data-t="jFelt">Feltételek</a> · <a href="https://kaleidoszkop.brillidea.hu/adatvedelem.html" target="_blank" rel="noopener" data-t="jAdat">Adatvédelem</a> · <a href="mailto:info@brillidea.hu">info@brillidea.hu</a></div></div><div id="verzio">v2026-11-30-2</div></div>
 <div id="legzes"><b></b><i></i></div>
 <div id="bolcs"><p></p><small></small></div>
 <a id="ajanl" href="#" data-t="ajanl">Tetszik? A teljes változatban a mandala újra és újra feloldódik és újjászületik →</a>
@@ -187,7 +243,7 @@ document.addEventListener('click',function(e){try{var a=e.target&&e.target.close
   </div>
   <div id="beall"></div>
   <button class="alap" id="alap" data-t="alap">Alapbeállítás</button>
-  <div class="lab"><span data-t="masik">Bánky András másik appja:</span> <br><a id="kal" href="https://kaleidoszkop.brillidea.hu/" target="_blank" rel="noopener" data-t="kal">Kaleidoszkóp</a><span data-t="sugo" class="sugo">Koppintás: hang be/ki · dupla koppintás: új minta · 📷: kép megállítása</span><div class="jogi"><a href="https://kaleidoszkop.brillidea.hu/arak.html" target="_blank" rel="noopener" data-t="jArak">Árak</a> · <a href="https://kaleidoszkop.brillidea.hu/feltetelek.html" target="_blank" rel="noopener" data-t="jFelt">Feltételek</a> · <a href="https://kaleidoszkop.brillidea.hu/adatvedelem.html" target="_blank" rel="noopener" data-t="jAdat">Adatvédelem</a> · <a href="mailto:info@brillidea.hu">info@brillidea.hu</a></div></div>
+  <div class="lab"><div id="tippSor" style="display:none;margin:0 0 14px"><a href="#" id="tippL" data-t="tipp">📲 Tedd ki a kezdőképernyőre</a></div><span data-t="masik">Bánky András másik appja:</span> <br><a id="kal" href="https://kaleidoszkop.brillidea.hu/" target="_blank" rel="noopener" data-t="kal">Kaleidoszkóp</a><span data-t="sugo" class="sugo">Koppintás: hang be/ki · dupla koppintás: új minta · 📷: kép megállítása</span><div class="jogi"><a href="https://kaleidoszkop.brillidea.hu/arak.html" target="_blank" rel="noopener" data-t="jArak">Árak</a> · <a href="https://kaleidoszkop.brillidea.hu/feltetelek.html" target="_blank" rel="noopener" data-t="jFelt">Feltételek</a> · <a href="https://kaleidoszkop.brillidea.hu/adatvedelem.html" target="_blank" rel="noopener" data-t="jAdat">Adatvédelem</a> · <a href="mailto:info@brillidea.hu">info@brillidea.hu</a></div></div>
 </div>
 <script src="./mandala.js?v=12"></script>
 <script>
@@ -209,7 +265,7 @@ document.addEventListener('click',function(e){try{var a=e.target&&e.target.close
       ajanl: 'Tetszik? A teljes változatban hangos légzésvezetés, saját ritmus, és a mandala újra és újra újjászületik →', tFoto: 'Kép megállítása', tGomb: 'Beállítások',
       ment: 'Mentés · küldés', tovabb: 'Folytatás', hatter: 'Háttérképnek: mentés után a Fotók appban → Megosztás → Használat háttérképként',
       zar: 'Váltás a teljes változatra', zarL: ['hangos légzésvezetés – szóban és halk csengővel, csukott szemmel is követhető', 'légzésfeliratok és visszaszámlálás', 'saját légzésritmus: belégzés, benntartás, kilégzés, kinntartás', 'a mandala újra és újra feloldódik és újjászületik', 'színpárok, tükrözés, minták, zeneválasztás', 'új minták rendszeres időközönként, külön díj nélkül'],
-      kulcs: 'Licenckulcs', hiba: '', alap: 'Alapbeállítás', teljes: 'Teljes változat',
+      kulcs: 'Licenckulcs', kKulcs: 'Ez a Kaleidoszkóp-kulcs – megjegyeztem.', tipp: '📲 Tedd ki a kezdőképernyőre', hiba: '', alap: 'Alapbeállítás', teljes: 'Teljes változat',
       jArak: 'Árak', jFelt: 'Feltételek', jAdat: 'Adatvédelem', hamarosan: 'A teljes változat hamarosan megvásárolható.', vM: 'Mandala – 5 $', vCs: 'Mindkét app – 7 $', egysz: 'Egyszeri vásárlás, legfeljebb 5 eszközön. A „Mindkét app” a Kaleidoszkópot is feloldja. A bankod forintban terheli, a kivonaton CREEM.IO néven jelenik meg.',
       van: '🔑 Már van kulcsod? Ide írd be →', akt: 'Aktiválás ezen a telefonon', masold: 'Másold be az e-mailből, vagy gépeld be a 25 karaktert – a kötőjeleket a mező magától beteszi. Figyelj: az O betű és a 0 szám könnyen összekeverhető.',
       atvHiba: 'A feloldás most nem sikerült. A kulcsot e-mailben is megkaptad (nézd meg a spam mappát is) – másold be ide:',
@@ -231,7 +287,7 @@ document.addEventListener('click',function(e){try{var a=e.target&&e.target.close
       ajanl: 'Like it? The full version adds spoken breathing guidance, your own rhythm, and a mandala that rises again and again →', tFoto: 'Freeze image', tGomb: 'Settings',
       ment: 'Save · Share', tovabb: 'Continue', hatter: 'For a wallpaper: after saving, open Photos → Share → Use as Wallpaper',
       zar: 'Upgrade to the full version', zarL: ['spoken breathing guidance – words and a soft chime, easy to follow with eyes closed', 'breath labels and countdown', 'your own breathing rhythm: inhale, hold, exhale, pause', 'the mandala dissolves and rises again, over and over', 'colour pairs, mirroring, patterns, music choice', 'new patterns at regular intervals, at no extra cost'],
-      kulcs: 'License key', hiba: '', alap: 'Default settings', teljes: 'Full version',
+      kulcs: 'License key', kKulcs: 'This is a Kaleidoscope key – saved.', tipp: '📲 Add it to your Home Screen', hiba: '', alap: 'Default settings', teljes: 'Full version',
       jArak: 'Pricing', jFelt: 'Terms', jAdat: 'Privacy', hamarosan: 'The full version will be available to buy soon.', vM: 'Mandala – $5', vCs: 'Both apps – $7', egysz: 'One-time purchase, up to 5 devices. "Both apps" also unlocks Kaleidoscope. Shown as CREEM.IO on your statement.',
       van: '🔑 Already have a key? Enter it here →', akt: 'Activate on this device', masold: 'Paste it from the e-mail, or type the 25 characters – the dashes are added for you. Careful: the letter O and the number 0 are easy to mix up.',
       atvHiba: 'Unlocking didn’t work this time. You have also received the key by e-mail (check spam too) – paste it here:',
@@ -272,6 +328,12 @@ document.addEventListener('click',function(e){try{var a=e.target&&e.target.close
   const ujra = () => location.replace(location.pathname + '?r=' + Date.now());
   let LIC = lget();
   let premium = !!LIC;
+  // KULCSÁTADÁS A KÉT APP KÖZÖTT (2026-11-30): minden ismert kulcs (saját + a másik appé) a Kaleidoszkóp-linkkel együtt megy (#kulcs=k:…,m:…,cs:…)
+  const CIMKE = x => x === TERMEK.k ? 'k' : x === TERMEK.m ? 'm' : x === TERMEK.cs ? 'cs' : '';
+  const tvGet = () => { try { return JSON.parse(localStorage.getItem('brl-testver') || '{}') || {}; } catch (e) { return {}; } };
+  const tvSet = (l, k) => { if (!l || !k) return; try { const o = tvGet(); o[l] = k; localStorage.setItem('brl-testver', JSON.stringify(o)); } catch (e) {} };
+  const kulcsHash = () => { const o = tvGet(); if (LIC) o[CIMKE(LIC.termek) || 'm'] = LIC.kulcs; const p = ['k', 'm', 'cs'].filter(l => /^[A-Z0-9-]{20,40}$/.test(o[l] || '')).map(l => l + ':' + o[l]); return p.length ? '#kulcs=' + p.join(',') : ''; };
+  document.addEventListener('click', e => { try { const a = e.target.closest && e.target.closest('a[href]'); if (!a) return; const u = new URL(a.href); if (u.origin === 'https://kaleidoszkop.brillidea.hu' && u.pathname === '/') { const h = kulcsHash(); a.href = u.origin + '/' + h; } } catch (x) {} }, true);
 
   // ---------- beállítások ----------
   // [kulcs, felirat, típus, (min, max, lépés, egység) | opciók]  – 2026-11-26: MINDEN beállítás a teljes változaté (az ingyenesben nincs beállítás)
@@ -357,7 +419,9 @@ document.addEventListener('click',function(e){try{var a=e.target&&e.target.close
     if (!/^[A-Z0-9]{5}(-[A-Z0-9]{5}){4}$/.test(v)) { $('hiba').textContent = T[lang].U.hibas_kulcs_formatum; return; }
     $('nyit').disabled = true; $('hiba').textContent = t('folyamat');
     const j = await hiv('aktival', { kulcs: v }); $('nyit').disabled = false;
-    if (j.ok && j.peldany) { ment(j, v); sset('mandala-uzenet', 'kezi'); ujra(); } else $('hiba').textContent = hibaSz(j);
+    if (j.ok && j.peldany) { ment(j, v); sset('mandala-uzenet', 'kezi'); ujra(); }
+    else if (j.uzenet === 'masik_termek' && CIMKE(j.termek) === 'k') { tvSet('k', v); $('kulcs').value = ''; $('hiba').textContent = t('kKulcs'); }   // a Kaleidoszkóp kulcsa: megjegyezzük, a Kaleidoszkóp-link átadja
+    else $('hiba').textContent = hibaSz(j);
   };
   $('lev').onclick = async () => {
     const b = $('lev');
@@ -386,13 +450,22 @@ document.addEventListener('click',function(e){try{var a=e.target&&e.target.close
       hibaUtan(j.uzenet === 'limit_elerve' ? hibaSz(j) : '');
     });
   }
-  // a Kaleidoszkópból átadott csomagkulcs (#kulcs=…, a # utáni rész nem megy fel a szerverre)
-  const hk = /^#kulcs=([A-Za-z0-9-]{20,40})$/.exec(location.hash || '');
+  // a Kaleidoszkópból átadott kulcsok (#kulcs=k:…,m:…,cs:… vagy régi formában egy csomagkulcs; a # utáni rész nem megy fel a szerverre)
+  const hk = /^#kulcs=([A-Za-z0-9:,\-]{20,200})$/.exec(location.hash || '');
   if (hk) {
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
-    if (!premium) { const v = kForm(hk[1]); koszMutat(t('teljes'), t('folyamat'), '', false);
-      hiv('aktival', { kulcs: v }).then(j => { if (j.ok && j.peldany) { ment(j, v); sset('mandala-uzenet', 'atvett'); ujra(); } else { kosz.classList.remove('on'); $('kulcs').value = v; hibaUtan(hibaSz(j)); } }); }
+    let jM = '', jCs = '';
+    hk[1].split(',').forEach(x => { const m = /^(?:(k|m|cs):)?([A-Za-z0-9-]{20,40})$/.exec(x); if (!m) return; const v = kForm(m[2]);
+      if (m[1] === 'k') tvSet('k', v); else if (m[1] === 'cs') { tvSet('cs', v); jCs = v; } else jM = v; });
+    const jelolt = jM || jCs;
+    if (!premium && jelolt) { koszMutat(t('teljes'), t('folyamat'), '', false);
+      hiv('aktival', { kulcs: jelolt }).then(j => { if (j.ok && j.peldany) { ment(j, jelolt); sset('mandala-uzenet', 'atvett'); ujra(); return; }
+        kosz.classList.remove('on'); if (j.uzenet === 'masik_termek') { tvSet(CIMKE(j.termek), jelolt); return; }
+        $('kulcs').value = jelolt; hibaUtan(hibaSz(j)); }); }
   }
+  // „Tedd ki a kezdőképernyőre” tipp (közös kód a Kaleidoszkóppal)
+  try { const tp = window.brlTipp && window.brlTipp({ hu: () => lang === 'hu', kulcs: () => (LIC && LIC.kulcs) || '', foglalt: () => !$('cim').classList.contains('el') && getComputedStyle($('cim')).display !== 'none' && getComputedStyle($('cim')).opacity !== '0' || panel.classList.contains('on') || kosz.classList.contains('on') || !!document.getElementById('naploLap') });
+    if (tp && tp.lehet) { $('tippSor').style.display = ''; $('tippL').addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); panel.classList.remove('on'); tp.mutat(); }); } } catch (e) { window.__naplo && window.__naplo('tipp', e); }
   const uz = sget('mandala-uzenet');
   if (uz === 'vasarlas') koszMutat(t('koszi'), t('feloldva'), t('email'), true, true);
   else if (uz === 'kezi' || uz === 'atvett') koszMutat(t('teljes') + ' ✓', t('feloldva'), '', true, uz === 'atvett');
